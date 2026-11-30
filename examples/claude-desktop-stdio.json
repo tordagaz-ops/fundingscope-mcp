@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "fundingscope": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "FUNDINGSCOPE_API_KEY",
+        "fundingscope-mcp"
+      ],
+      "env": {
+        "FUNDINGSCOPE_API_KEY": "cd_trial_your_key"
+      }
+    }
+  }
+}

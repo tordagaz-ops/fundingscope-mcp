@@ -1,0 +1,8 @@
+.git
+.gitignore
+.github
+tests
+examples
+*.md
+**/__pycache__
+**/*.pyc

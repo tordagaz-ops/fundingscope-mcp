@@ -9,6 +9,8 @@
 
 This repository is the public documentation and client-config home of the hosted server. The server itself runs on our infrastructure; nothing here needs to be installed to use it.
 
+It also contains a **stdio bridge** (`bridge.py`, `Dockerfile`): a 200-line, dependency-free wrapper that lets stdio-only clients and MCP catalogs talk to the hosted endpoint. The tool catalog is answered locally from `tools.json`, so listing the server never depends on the network; only `tools/call` goes upstream.
+
 ## Why it exists
 
 Funding rates are the cheapest edge in crypto and the most annoying to collect: three exchanges, three payload shapes, different funding intervals (4h on OKX for some pairs, 8h on Binance, 1h for a few), and a rate that means nothing until you annualise it. Handing that to an agent normally produces a mess of ad-hoc HTTP calls and arithmetic errors. This server does the normalisation once and returns one comparable number.
@@ -65,6 +67,37 @@ curl -s https://fundingscope.tech/mcp \
 
 `initialize`, `tools/list`, `tools/call` and `ping` are all supported, so any spec-compliant client works without a wrapper.
 
+### stdio clients (Claude Desktop, catalogs that only speak stdio)
+
+```bash
+docker build -t fundingscope-mcp .
+docker run -i --rm -e FUNDINGSCOPE_API_KEY=cd_trial_your_key fundingscope-mcp
+```
+
+Claude Desktop entry (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "fundingscope": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "-e", "FUNDINGSCOPE_API_KEY", "fundingscope-mcp"],
+      "env": { "FUNDINGSCOPE_API_KEY": "cd_trial_your_key" }
+    }
+  }
+}
+```
+
+From source, no Docker and no dependencies (Python 3.9+):
+
+```bash
+FUNDINGSCOPE_API_KEY=cd_trial_your_key python bridge.py
+```
+
+The bridge answers `initialize`, `ping` and `tools/list` from the bundled `tools.json`, forwards everything else to `https://fundingscope.tech/mcp`, and rewrites the response `id` so clients always see their own. `FUNDINGSCOPE_URL` points it at another deployment, `FUNDINGSCOPE_TIMEOUT` (seconds, default 45) caps an upstream call.
+
+Note that catalogs usually run introspection with no key: `tools/list` works anonymously, `tools/call` returns the standard "get a free key" error pointing at the sign-in page.
+
 ## Getting a key
 
 1. Open <https://fundingscope.tech/auth/login> and sign in with Telegram (email and OAuth are being wired up).
@@ -90,6 +123,17 @@ curl -s -X POST https://fundingscope.tech/v1/tools/funding_spread \
 - Everything comes from public exchange endpoints; no user accounts, no trading keys, no order placement. The server is read-only by design.
 - Responses carry `as_of` timestamps, and per-exchange `errors` are reported instead of being silently swallowed — if OKX times out you see it, not a quietly shorter list.
 - Figures that cannot be computed honestly (missing order book, unknown funding interval) are returned as `null` with a reason, never as a plausible-looking guess.
+
+## Development
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -q          # 9 tests, no network: a stub HTTP server stands in for the endpoint
+
+python sync_tools.py         # refresh tools.json from the live endpoint after tool changes
+```
+
+The bridge is stdlib-only on purpose: a Docker image that builds in seconds and cannot rot when a transitive dependency moves.
 
 ## License
 
