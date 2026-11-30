@@ -2,10 +2,10 @@
 
 **Live crypto funding data for AI agents.** A hosted [Model Context Protocol](https://modelcontextprotocol.io) server that answers the questions a perp trader actually asks: where is funding paying, how much annualised, how much can I move before slippage, and is the token behind it safe.
 
-- **Endpoint:** `https://fundingscope.45.15.176.8.nip.io/mcp` (Streamable HTTP, JSON-RPC 2.0)
+- **Endpoint:** `https://fundingscope.tech/mcp` (Streamable HTTP, JSON-RPC 2.0)
 - **Auth:** `X-API-Key: <your key>` — free trial key, 1 000 calls, no card
 - **Exchanges:** Binance, Bybit, OKX (perpetual funding, tickers, order books)
-- **Human pages:** <https://fundingscope.45.15.176.8.nip.io/tools>
+- **Human pages:** <https://fundingscope.tech/tools>
 
 This repository is the public documentation and client-config home of the hosted server. The server itself runs on our infrastructure; nothing here needs to be installed to use it.
 
@@ -28,7 +28,7 @@ Funding rates are the cheapest edge in crypto and the most annoying to collect: 
 | `steam_price` | 2 | Steam store price by name, app id or link, per region |
 | `ping` | 1 | Health check that also echoes your quota |
 
-Costs are in units; every plan includes all tools. See [pricing](https://fundingscope.45.15.176.8.nip.io/#pricing).
+Costs are in units; every plan includes all tools. See [pricing](https://fundingscope.tech/#pricing).
 
 ## Install
 
@@ -36,7 +36,7 @@ Costs are in units; every plan includes all tools. See [pricing](https://funding
 
 ```bash
 claude mcp add --transport http fundingscope \
-  https://fundingscope.45.15.176.8.nip.io/mcp \
+  https://fundingscope.tech/mcp \
   --header "X-API-Key: cd_trial_your_key"
 ```
 
@@ -46,7 +46,7 @@ claude mcp add --transport http fundingscope \
 {
   "mcpServers": {
     "fundingscope": {
-      "url": "https://fundingscope.45.15.176.8.nip.io/mcp",
+      "url": "https://fundingscope.tech/mcp",
       "headers": { "X-API-Key": "cd_trial_your_key" }
     }
   }
@@ -56,7 +56,7 @@ claude mcp add --transport http fundingscope \
 ### Any client, raw JSON-RPC
 
 ```bash
-curl -s https://fundingscope.45.15.176.8.nip.io/mcp \
+curl -s https://fundingscope.tech/mcp \
   -H 'Content-Type: application/json' \
   -H 'X-API-Key: cd_trial_your_key' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call",
@@ -67,7 +67,7 @@ curl -s https://fundingscope.45.15.176.8.nip.io/mcp \
 
 ## Getting a key
 
-1. Open <https://fundingscope.45.15.176.8.nip.io/auth/login> and sign in with Telegram (email and OAuth are being wired up).
+1. Open <https://fundingscope.tech/auth/login> and sign in with Telegram (email and OAuth are being wired up).
 2. Press **Get a free key** — 1 000 calls, valid 7 days, no card, one per account.
 3. Copy the `cd_trial_…` key into `X-API-Key`.
 
@@ -78,7 +78,7 @@ Plans: trial 0, free 0, pro $19/25 000 units, desk $49/250 000, team $99/1 000 0
 Same data, one HTTP call, no protocol:
 
 ```bash
-curl -s -X POST https://fundingscope.45.15.176.8.nip.io/v1/tools/funding_spread \
+curl -s -X POST https://fundingscope.tech/v1/tools/funding_spread \
   -H 'Content-Type: application/json' -H 'X-API-Key: cd_trial_your_key' \
   -d '{"args":{"limit":5}}'
 ```
