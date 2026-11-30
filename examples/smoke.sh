@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Three calls that show what the server is for. Put your trial key below.
 KEY="${FUNDINGSCOPE_KEY:-cd_trial_your_key}"
-URL="https://fundingscope.45.15.176.8.nip.io/mcp"
+URL="https://fundingscope.tech/mcp"
 
 rpc() {
   curl -s "$URL" -H 'Content-Type: application/json' -H "X-API-Key: $KEY" -d "$1"
