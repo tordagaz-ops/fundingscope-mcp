@@ -128,7 +128,7 @@ curl -s -X POST https://fundingscope.tech/v1/tools/funding_spread \
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest -q          # 9 tests, no network: a stub HTTP server stands in for the endpoint
+python -m pytest -q          # 10 tests, no network: a stub HTTP server stands in for the endpoint
 
 python sync_tools.py         # refresh tools.json from the live endpoint after tool changes
 ```

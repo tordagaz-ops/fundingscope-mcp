@@ -56,10 +56,15 @@ def _reply(msg_id: object, result: object = None, error: dict | None = None) -> 
     _emit(out)
 
 
-def _local_result(method: str) -> dict:
+def _local_result(method: str, params: dict | None = None) -> dict:
     if method == "initialize":
+        # Отвечаем версией клиента, если она из известных нам: старые клиенты не
+        # понимают 2025-06-18 и падают на согласовании версии.
+        asked = (params or {}).get("protocolVersion")
+        supported = {"2024-11-05", "2025-03-26", "2025-06-18"}
+        version = asked if asked in supported else CATALOG.get("protocolVersion", "2025-06-18")
         return {
-            "protocolVersion": CATALOG.get("protocolVersion", "2025-06-18"),
+            "protocolVersion": version,
             "capabilities": {"tools": {"listChanged": False}},
             "serverInfo": CATALOG["serverInfo"],
             "instructions": CATALOG.get("instructions", ""),
@@ -119,7 +124,7 @@ def _handle(msg: dict) -> None:
 
     if method in LOCAL_METHODS:
         try:
-            _reply(msg_id, result=_local_result(str(method)))
+            _reply(msg_id, result=_local_result(str(method), msg.get("params")))
         except KeyError:
             _reply(msg_id, error={"code": -32601, "message": f"method not found: {method}"})
         return

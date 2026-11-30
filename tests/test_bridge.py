@@ -142,6 +142,15 @@ def test_dead_upstream_becomes_jsonrpc_error():
     assert out[0]["error"]["code"] == -32603
 
 
+def test_initialize_echoes_supported_protocol_version(endpoint):
+    out = run_bridge([
+        {"jsonrpc": "2.0", "id": 11, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}},
+        {"jsonrpc": "2.0", "id": 12, "method": "initialize", "params": {"protocolVersion": "1999-01-01"}},
+    ], endpoint)
+    assert out[0]["result"]["protocolVersion"] == "2024-11-05"
+    assert out[1]["result"]["protocolVersion"] == TOOLS["protocolVersion"]
+
+
 def test_bom_on_first_line_is_tolerated(endpoint):
     out = run_bridge([
         "\ufeff" + json.dumps({"jsonrpc": "2.0", "id": 9, "method": "initialize", "params": {}}),
