@@ -1,5 +1,9 @@
 # FundingScope MCP
 
+[![Glama](https://img.shields.io/badge/Glama-listed-1f6feb)](https://glama.ai/mcp/servers/tordagaz-ops/fundingscope-mcp)
+[![MCP](https://img.shields.io/badge/MCP-compatible-1f6feb)](https://modelcontextprotocol.io)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 **Live crypto funding data for AI agents.** A hosted [Model Context Protocol](https://modelcontextprotocol.io) server that answers the questions a perp trader actually asks: where is funding paying, how much annualised, how much can I move before slippage, and is the token behind it safe.
 
 - **Endpoint:** `https://fundingscope.tech/mcp` (Streamable HTTP, JSON-RPC 2.0)
@@ -135,6 +139,10 @@ python sync_tools.py         # refresh src/fundingscope_mcp/tools.json from the 
 ```
 
 The bridge is stdlib-only on purpose: a Docker image that builds in seconds and cannot rot when a transitive dependency moves.
+
+## Listings
+
+- [Glama](https://glama.ai/mcp/servers/tordagaz-ops/fundingscope-mcp) — indexed, release 1.0.0 (1 Dec 2026)
 
 ## License
 
