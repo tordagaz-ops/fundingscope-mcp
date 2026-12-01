@@ -1,0 +1,36 @@
+# Smithery configuration
+# Docs: https://smithery.ai/docs/build/project-config
+#
+# `runtime: python` lets Smithery build and run this server straight from the
+# repo: it installs the package from pyproject.toml and starts the module.
+
+name: fundingscope-mcp
+version: "1.0.0"
+description: >-
+  Crypto perpetual funding rates across exchanges, cross-exchange funding
+  spreads, order-book slippage in dollars, liquidation maps and token risk
+  checks. Calls go to the hosted FundingScope API; a free key gives 1000 calls.
+
+runtime: "python"
+
+startCommand:
+  type: "stdio"
+  configSchema:
+    type: "object"
+    required: []
+    additionalProperties: false
+    properties:
+      apiKey:
+        type: "string"
+        title: "FundingScope API key"
+        description: >-
+          Free key from https://fundingscope.tech/auth/login (1000 calls).
+          Without it the tools list still works, but calls return a hint.
+  commandFunction: |-
+    (config) => ({
+      command: "python",
+      args: ["-m", "fundingscope_mcp"],
+      env: {
+        FUNDINGSCOPE_API_KEY: config.apiKey || ""
+      }
+    })

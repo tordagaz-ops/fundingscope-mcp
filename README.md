@@ -9,7 +9,7 @@
 
 This repository is the public documentation and client-config home of the hosted server. The server itself runs on our infrastructure; nothing here needs to be installed to use it.
 
-It also contains a **stdio bridge** (`bridge.py`, `Dockerfile`): a 200-line, dependency-free wrapper that lets stdio-only clients and MCP catalogs talk to the hosted endpoint. The tool catalog is answered locally from `tools.json`, so listing the server never depends on the network; only `tools/call` goes upstream.
+It also contains a **stdio bridge** (`src/fundingscope_mcp`, `Dockerfile`, `pyproject.toml`): a 200-line, dependency-free package that lets stdio-only clients and MCP catalogs talk to the hosted endpoint. The tool catalog is answered locally from `tools.json`, so listing the server never depends on the network; only `tools/call` goes upstream.
 
 ## Why it exists
 
@@ -91,10 +91,11 @@ Claude Desktop entry (`claude_desktop_config.json`):
 From source, no Docker and no dependencies (Python 3.9+):
 
 ```bash
-FUNDINGSCOPE_API_KEY=cd_trial_your_key python bridge.py
+pip install -e .
+FUNDINGSCOPE_API_KEY=cd_trial_your_key fundingscope-mcp
 ```
 
-The bridge answers `initialize`, `ping` and `tools/list` from the bundled `tools.json`, forwards everything else to `https://fundingscope.tech/mcp`, and rewrites the response `id` so clients always see their own. `FUNDINGSCOPE_URL` points it at another deployment, `FUNDINGSCOPE_TIMEOUT` (seconds, default 45) caps an upstream call.
+The bridge (`python -m fundingscope_mcp`) answers `initialize`, `ping` and `tools/list` from the bundled `tools.json`, forwards everything else to `https://fundingscope.tech/mcp`, and rewrites the response `id` so clients always see their own. `FUNDINGSCOPE_URL` points it at another deployment, `FUNDINGSCOPE_TIMEOUT` (seconds, default 45) caps an upstream call.
 
 Note that catalogs usually run introspection with no key: `tools/list` works anonymously, `tools/call` returns the standard "get a free key" error pointing at the sign-in page.
 
@@ -127,10 +128,10 @@ curl -s -X POST https://fundingscope.tech/v1/tools/funding_spread \
 ## Development
 
 ```bash
-pip install -r requirements-dev.txt
+pip install -e . pytest
 python -m pytest -q          # 10 tests, no network: a stub HTTP server stands in for the endpoint
 
-python sync_tools.py         # refresh tools.json from the live endpoint after tool changes
+python sync_tools.py         # refresh src/fundingscope_mcp/tools.json from the live endpoint
 ```
 
 The bridge is stdlib-only on purpose: a Docker image that builds in seconds and cannot rot when a transitive dependency moves.

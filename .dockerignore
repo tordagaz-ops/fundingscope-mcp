@@ -6,3 +6,6 @@ examples
 *.md
 **/__pycache__
 **/*.pyc
+.venv
+dist
+out.jsonl

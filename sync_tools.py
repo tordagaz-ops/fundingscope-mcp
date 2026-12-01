@@ -16,6 +16,7 @@ from pathlib import Path
 
 URL = os.environ.get("FUNDINGSCOPE_URL", "https://fundingscope.tech/mcp").strip()
 HERE = Path(__file__).resolve().parent
+TARGET = HERE / "src" / "fundingscope_mcp" / "tools.json"
 
 
 def rpc(method: str, params: dict | None = None, rid: int = 1) -> dict:
@@ -49,7 +50,7 @@ def main() -> int:
         "instructions": init.get("instructions", ""),
         "tools": tools,
     }
-    target = HERE / "tools.json"
+    target = TARGET
     target.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{len(tools)} tools -> {target} ({target.stat().st_size} bytes)")
     return 0

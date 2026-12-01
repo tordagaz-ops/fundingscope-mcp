@@ -1,0 +1,61 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fundingscope-mcp"
+version = "1.0.0"
+description = "stdio bridge to the hosted FundingScope MCP: perp funding, cross-exchange spreads, book-walk VWAP slippage and token risk. No dependencies."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "FundingScope" }]
+keywords = [
+    "mcp",
+    "model-context-protocol",
+    "crypto",
+    "funding-rate",
+    "perpetual-futures",
+    "defi",
+    "trading",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.urls]
+Homepage = "https://fundingscope.tech"
+Documentation = "https://fundingscope.tech/mcp"
+Repository = "https://github.com/tordagaz-ops/fundingscope-mcp"
+Issues = "https://github.com/tordagaz-ops/fundingscope-mcp/issues"
+
+[project.scripts]
+fundingscope-mcp = "fundingscope_mcp.bridge:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fundingscope_mcp"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src",
+    "README.md",
+    "LICENSE",
+    "Dockerfile",
+    "smithery.yaml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
