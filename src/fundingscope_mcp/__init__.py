@@ -5,4 +5,4 @@ The package exists for MCP catalogs: Glama and Smithery identify a server by its
 `fundingscope_mcp.bridge` rather than a bare script. No dependencies: stdlib only.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.3.0"

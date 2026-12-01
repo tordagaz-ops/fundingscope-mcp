@@ -5,11 +5,12 @@
 # repo: it installs the package from pyproject.toml and starts the module.
 
 name: fundingscope-mcp
-version: "1.0.0"
+version: "1.3.0"
 description: >-
   Crypto perpetual funding rates across exchanges, cross-exchange funding
   spreads, order-book slippage in dollars, liquidation maps and token risk
-  checks. Calls go to the hosted FundingScope API; a free key gives 1000 calls.
+  checks. Calls go to the hosted FundingScope API; a free key gives 1000
+  calls per month, a trial key 300 calls for 7 days.
 
 runtime: "python"
 
@@ -24,8 +25,9 @@ startCommand:
         type: "string"
         title: "FundingScope API key"
         description: >-
-          Free key from https://fundingscope.tech/auth/login (1000 calls).
-          Without it the tools list still works, but calls return a hint.
+          Free key from https://fundingscope.tech/auth/login (1000 calls per
+          month) or a 7-day trial key (300 calls). Without a key the tools list
+          still works, but calls return a hint.
   commandFunction: |-
     (config) => ({
       command: "python",
