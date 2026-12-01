@@ -1,0 +1,35 @@
+name: Publish to MCP registry
+
+# Publishes server.json to registry.modelcontextprotocol.io.
+# Trigger: a tag like mcp-v1.3.0, or the "Run workflow" button.
+
+on:
+  push:
+    tags:
+      - "mcp-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install mcp-publisher
+        run: |
+          curl -fsSL https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz \
+            | tar -xz mcp-publisher
+          ./mcp-publisher --version
+
+      - name: Validate server.json
+        run: python -c "import json; d=json.load(open('server.json')); print(d['name'], d['version'])"
+
+      - name: Login (GitHub OIDC)
+        run: ./mcp-publisher login github-oidc
+
+      - name: Publish
+        run: ./mcp-publisher publish

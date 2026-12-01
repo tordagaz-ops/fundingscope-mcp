@@ -1,10 +1,10 @@
-"""Обновляет tools.json из живого MCP-сервера.
+"""Refreshes tools.json from the live MCP server.
 
-Каталог инструментов в мосте отвечает без сети, поэтому его надо периодически
-пересобирать: после каждого изменения набора инструментов или их схем.
+The bridge answers tools/list offline, so the catalog has to be rebuilt after
+every change to the tool set or to their schemas.
 
     python sync_tools.py
-    FUNDINGSCOPE_URL=http://127.0.0.1:8000/mcp python sync_tools.py   # локально
+    FUNDINGSCOPE_URL=http://127.0.0.1:8000/mcp python sync_tools.py   # locally
 """
 
 from __future__ import annotations

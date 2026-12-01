@@ -1,7 +1,7 @@
-"""Тесты stdio-моста: локальные ответы + пересылка tools/call.
+"""Tests for the stdio bridge: local answers and tools/call forwarding.
 
-Сеть не нужна: вместо fundingscope.tech поднимается локальный HTTP-заглушка,
-адрес которой мост получает через FUNDINGSCOPE_URL.
+No network involved: a local HTTP stub stands in for fundingscope.tech and the
+bridge picks up its address from FUNDINGSCOPE_URL.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ TOOLS = json.loads((SRC / "fundingscope_mcp" / "tools.json").read_text(encoding=
 
 
 class _Handler(BaseHTTPRequestHandler):
-    """Отвечает как настоящий MCP: JSON, id может не совпадать с запросом."""
+    """Behaves like a real MCP server: JSON, and the id may differ from the request."""
 
     def do_POST(self):  # noqa: N802
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
@@ -45,7 +45,7 @@ class _Handler(BaseHTTPRequestHandler):
 
         payload = json.dumps({
             "jsonrpc": "2.0",
-            "id": 999,  # нарочно чужой id: мост обязан подставить id запроса
+            "id": 999,  # deliberately foreign id: the bridge must substitute the request id
             "result": {"content": [{"type": "text",
                                     "text": json.dumps({"key": key, "method": method})}]},
         }).encode()
@@ -55,7 +55,7 @@ class _Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(payload)
 
-    def log_message(self, *args):  # тишина в stderr тестов
+    def log_message(self, *args):  # keep the test stderr quiet
         pass
 
 
@@ -105,7 +105,7 @@ def test_initialize_and_list_are_local(endpoint):
         {"jsonrpc": "2.0", "method": "notifications/initialized"},
         {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
     ], endpoint)
-    assert [m["id"] for m in out] == [1, 2]  # уведомление ответа не даёт
+    assert [m["id"] for m in out] == [1, 2]  # notifications produce no answer
     init = out[0]["result"]
     assert init["serverInfo"]["name"] == "fundingscope"
     assert "tools" in init["capabilities"]
@@ -125,7 +125,7 @@ def test_tools_call_is_forwarded_with_key(endpoint):
         {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
          "params": {"name": "funding_rates", "arguments": {"symbols": "BTCUSDT"}}},
     ], endpoint, key="fs_live_test")
-    assert out[0]["id"] == 3  # id переписан на запрошенный
+    assert out[0]["id"] == 3  # id rewritten to the one from the request
     payload = json.loads(out[0]["result"]["content"][0]["text"])
     assert payload == {"key": "fs_live_test", "method": "tools/call"}
 
@@ -168,10 +168,10 @@ def test_bom_on_first_line_is_tolerated(endpoint):
 
 def test_broken_input_does_not_kill_the_process(endpoint):
     out = run_bridge([
-        "{не json",
+        "{not json",
         {"jsonrpc": "2.0", "id": 6, "method": "ping"},
     ], endpoint)
-    assert out[0]["error"]["code"] == -32700  # parse error, но процесс жив
+    assert out[0]["error"]["code"] == -32700  # parse error, but the process is still alive
     assert out[-1]["id"] == 6 and out[-1]["result"] == {}
 
 

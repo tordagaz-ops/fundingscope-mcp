@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.tordagaz-ops/fundingscope",
+  "description": "Live perp funding, cross-exchange spreads, basis, slippage and token risk for trading agents.",
+  "title": "FundingScope",
+  "version": "1.3.0",
+  "websiteUrl": "https://fundingscope.tech",
+  "repository": {
+    "url": "https://github.com/tordagaz-ops/fundingscope-mcp",
+    "source": "github",
+    "id": "1478271418"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://fundingscope.tech/mcp",
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "description": "Free key (300 calls, no card) at https://fundingscope.tech/auth/login. initialize, ping and tools/list work without it; tools/call needs it.",
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

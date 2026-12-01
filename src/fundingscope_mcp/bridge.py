@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""stdio-мост к hosted FundingScope MCP.
+"""stdio bridge to the hosted FundingScope MCP server.
 
-Зачем он нужен: каталоги MCP-серверов (Glama и подобные) умеют запускать только
-локальный stdio-процесс. Мост отвечает на initialize / ping / tools/list из
-локального `tools.json` — без сети, поэтому интроспекция проходит всегда, — а
-tools/call переправляет на https://fundingscope.tech/mcp, как будто клиент
-говорит с сервером напрямую. Ключ берётся из FUNDINGSCOPE_API_KEY и уходит в
-заголовке X-API-Key; без ключа сервер сам вернёт ошибку с инструкцией, как его
-получить.
+Why it exists: MCP catalogs (Glama and the like) can only launch a local stdio
+process. The bridge answers initialize / ping / tools/list from the local
+`tools.json` — no network, so introspection never times out — and forwards
+tools/call to https://fundingscope.tech/mcp as if the client were talking to the
+server directly. The key comes from FUNDINGSCOPE_API_KEY and travels in the
+X-API-Key header; without a key the server itself returns an error explaining
+how to get one.
 
-Зависимостей нет: только стандартная библиотека.
+No dependencies: standard library only.
 """
 
 from __future__ import annotations
@@ -25,8 +25,8 @@ ENDPOINT = os.environ.get("FUNDINGSCOPE_URL", "https://fundingscope.tech/mcp").s
 API_KEY = (os.environ.get("FUNDINGSCOPE_API_KEY") or "").strip()
 TIMEOUT = float(os.environ.get("FUNDINGSCOPE_TIMEOUT", "45") or 45)
 
-# Эти методы отвечаем сами: каталогу нужен список инструментов, и он должен
-# приходить мгновенно и без сети — иначе интроспекция отваливается по таймауту.
+# Answered locally: a catalog needs the tool list, and it has to arrive instantly
+# without a network round-trip — otherwise introspection times out.
 LOCAL_METHODS = {"initialize", "ping", "tools/list"}
 
 
@@ -58,8 +58,8 @@ def _reply(msg_id: object, result: object = None, error: dict | None = None) -> 
 
 def _local_result(method: str, params: dict | None = None) -> dict:
     if method == "initialize":
-        # Отвечаем версией клиента, если она из известных нам: старые клиенты не
-        # понимают 2025-06-18 и падают на согласовании версии.
+        # Echo the client's version when we know it: older clients do not
+        # understand 2025-06-18 and fail during version negotiation.
         asked = (params or {}).get("protocolVersion")
         supported = {"2024-11-05", "2025-03-26", "2025-06-18"}
         version = asked if asked in supported else CATALOG.get("protocolVersion", "2025-06-18")
@@ -101,7 +101,7 @@ def _upstream_error(exc: Exception) -> dict:
         body = ""
         try:
             body = exc.read().decode("utf-8", "replace")
-        except Exception:  # тело уже прочитано или соединение порвано
+        except Exception:  # body already read or the connection dropped
             pass
         try:
             parsed = json.loads(body)
@@ -118,8 +118,8 @@ def _handle(msg: dict) -> None:
     method = msg.get("method")
 
     if msg_id is None:
-        # Уведомления (notifications/initialized и прочие) ответа не требуют.
-        # Их незачем гонять в сеть: содержания у них нет.
+        # Notifications (notifications/initialized and friends) need no reply.
+        # No point sending them upstream either: they carry no payload.
         return
 
     if method in LOCAL_METHODS:
@@ -131,7 +131,7 @@ def _handle(msg: dict) -> None:
 
     try:
         upstream = _forward(msg)
-    except Exception as exc:  # noqa: BLE001 — любой сбой превращаем в JSON-RPC ошибку
+    except Exception as exc:  # noqa: BLE001 — turn any failure into a JSON-RPC error
         _reply(msg_id, error=_upstream_error(exc))
         return
 
@@ -144,8 +144,8 @@ def _handle(msg: dict) -> None:
     if upstream is None:
         _reply(msg_id, result={})
         return
-    # Сервер вправе вернуть id=null (например, в ошибке) — подставляем свой,
-    # иначе клиент не поймёт, на что это ответ.
+    # The server may return id=null (in an error, for instance) — substitute
+    # the client's id, otherwise it cannot tell what the response answers.
     upstream["id"] = msg_id
     _emit(upstream)
 
@@ -153,8 +153,8 @@ def _handle(msg: dict) -> None:
 def main() -> int:
     log(f"fundingscope-stdio-bridge -> {ENDPOINT} (key: {'yes' if API_KEY else 'no'})")
     for line in sys.stdin:
-        # BOM бывает, если stdin скормлен через PowerShell-пайп: снимаем, иначе
-        # первый запрос падает с parse error, а клиент считает сервер мёртвым.
+        # A BOM shows up when stdin is piped through PowerShell: strip it, or the
+        # first request fails with a parse error and the client sees a dead server.
         line = line.lstrip("\ufeff").strip()
         if not line:
             continue
@@ -168,7 +168,7 @@ def main() -> int:
                 continue
             try:
                 _handle(part)
-            except Exception as exc:  # noqa: BLE001 — процесс не должен падать из-за одного запроса
+            except Exception as exc:  # noqa: BLE001 — one bad request must not kill the process
                 log("handler crashed:", exc)
                 _reply(part.get("id"), error={"code": -32603, "message": str(exc)})
     return 0

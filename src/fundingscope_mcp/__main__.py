@@ -1,4 +1,4 @@
-"""Запуск моста как модуля: `python -m fundingscope_mcp`."""
+"""Run the bridge as a module: `python -m fundingscope_mcp`."""
 
 from .bridge import main
 

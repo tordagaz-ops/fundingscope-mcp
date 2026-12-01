@@ -7,7 +7,7 @@
 **Live crypto funding data for AI agents.** A hosted [Model Context Protocol](https://modelcontextprotocol.io) server that answers the questions a perp trader actually asks: where is funding paying, how much annualised, how much can I move before slippage, and is the token behind it safe.
 
 - **Endpoint:** `https://fundingscope.tech/mcp` (Streamable HTTP, JSON-RPC 2.0)
-- **Auth:** `X-API-Key: <your key>` — free trial key, 1 000 calls, no card
+- **Auth:** `X-API-Key: <your key>` — free trial key, 300 calls, no card
 - **Exchanges:** Binance, Bybit, OKX (perpetual funding, tickers, order books)
 - **Human pages:** <https://fundingscope.tech/tools>
 
@@ -35,6 +35,55 @@ Funding rates are the cheapest edge in crypto and the most annoying to collect: 
 | `ping` | 1 | Health check that also echoes your quota |
 
 Costs are in units; every plan includes all tools. See [pricing](https://fundingscope.tech/#pricing).
+
+### Example output
+
+`funding_rates` for `BTCUSDT`, cut down to one exchange set:
+
+```json
+{
+  "as_of": "2026-12-01T10:54:27Z",
+  "interval_hours": 8,
+  "rows": [{
+    "symbol": "BTCUSDT",
+    "exchanges": {
+      "binance": {"rate_pct": 0.0084, "interval_h": 8.0, "annual_pct": 9.2, "next_min": 306,
+                  "mark": 61227.15, "index": 61257.69, "basis_pct": -0.0499},
+      "bybit":   {"rate_pct": 0.01,   "interval_h": 8.0, "annual_pct": 10.95, "next_min": 306,
+                  "mark": 61230.16, "index": 61255.06, "basis_pct": -0.0406},
+      "okx":     {"rate_pct": 0.0058, "interval_h": 8.0, "annual_pct": 6.35,  "next_min": 306,
+                  "mark": null, "index": null, "basis_pct": null}
+    },
+    "spread_pct": 4.6,
+    "highest": {"exchange": "bybit", "annual_pct": 10.95},
+    "lowest":  {"exchange": "okx",   "annual_pct": 6.35}
+  }]
+}
+```
+
+`vwap` priced into the real order book returns the execution price and the slippage you would pay:
+
+```json
+{"tool": "vwap", "result": {"symbol": "BTCUSDT", "side": "buy", "size_usd": 10000.0,
+ "mid": 61225.55, "avg_price": 61225.6, "slippage_bps": 0.01, "levels_used": 1,
+ "filled_usd": 10000.0, "enough_liquidity": true, "spread_bps": 0.02,
+ "as_of": "2026-12-01T10:54:29Z"}}
+```
+
+`basis` adds the spot premium on top of the mark/index gap:
+
+```json
+{"tool": "basis", "result": {"symbol": "BTCUSDT", "as_of": "2026-12-01T10:54:28Z",
+ "spot": 61253.98,
+ "exchanges": {
+   "binance": {"mark": 61227.15, "index": 61257.69, "basis_pct": -0.0499,
+               "funding_annual_pct": 9.2, "spot_premium_pct": -0.0438},
+   "bybit":   {"mark": 61230.16, "index": 61255.06, "basis_pct": -0.0406,
+               "funding_annual_pct": 10.95, "spot_premium_pct": -0.0389}}}}
+```
+
+Fields that cannot be computed honestly come back as `null` — OKX publishes no mark price in that
+endpoint, so the basis for it is `null` rather than a guess.
 
 ## Install
 
@@ -106,10 +155,13 @@ Note that catalogs usually run introspection with no key: `tools/list` works ano
 ## Getting a key
 
 1. Open <https://fundingscope.tech/auth/login> and sign in with Telegram (email and OAuth are being wired up).
-2. Press **Get a free key** — 1 000 calls, valid 7 days, no card, one per account.
+2. Press **Get a free key** — 300 calls, valid 7 days, no card, one per account.
 3. Copy the `cd_trial_…` key into `X-API-Key`.
 
-Plans: trial 0, free 0, pro $19/25 000 units, desk $49/250 000, team $99/1 000 000. Paid top-ups are USDT (TRC-20) with a watcher that credits the balance on confirmation.
+Plans: trial 300 units (7 days), free 1 000 units/month, pro $19 / 25 000 units, desk $49 / 250 000,
+team $99 / 1 000 000. A repeat call for the same symbol within a minute costs 1 unit instead of 3.
+Paid top-ups are crypto only: USDT on BEP-20 or TRC-20, and native TON — the checkout watches the chain
+and credits the balance on confirmation.
 
 ## REST fallback
 
@@ -129,6 +181,14 @@ curl -s -X POST https://fundingscope.tech/v1/tools/funding_spread \
 - Responses carry `as_of` timestamps, and per-exchange `errors` are reported instead of being silently swallowed — if OKX times out you see it, not a quietly shorter list.
 - Figures that cannot be computed honestly (missing order book, unknown funding interval) are returned as `null` with a reason, never as a plausible-looking guess.
 
+## Versioning and security
+
+Releases follow the `mcp-vX.Y.Z` tags; see [CHANGELOG.md](CHANGELOG.md). The tool schemas in
+`src/fundingscope_mcp/tools.json` are refreshed with `sync_tools.py`, so a client that introspects the
+bridge sees exactly what the server serves.
+
+Security issues: [SECURITY.md](SECURITY.md). Please do not open public issues for vulnerabilities.
+
 ## Development
 
 ```bash
@@ -143,6 +203,8 @@ The bridge is stdlib-only on purpose: a Docker image that builds in seconds and 
 ## Listings
 
 - [Glama](https://glama.ai/mcp/servers/tordagaz-ops/fundingscope-mcp) — indexed, release 1.0.0 (1 Dec 2026)
+- [Official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=fundingscope) —
+  `io.github.tordagaz-ops/fundingscope`
 
 ## License
 
